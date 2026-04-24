@@ -1,0 +1,19 @@
+- name: "set timezone and configure timesyncd"
+  hosts: "*"
+  become: true
+  tasks:
+    - name: set timezone
+      timezone:
+        name: Europe/Istanbul
+
+    - name: copy timesyncd config
+      template:
+        src: ../templates/timesyncd.conf
+        dest: /etc/systemd/timesyncd.conf
+      notify: restart timesyncd
+
+  handlers:
+    - name: restart timesyncd
+      systemd:
+        name: systemd-timesyncd.service
+        state: restarted
